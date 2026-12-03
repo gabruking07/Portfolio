@@ -1,0 +1,176 @@
+import React, { useEffect, useState } from 'react';
+import { Check, Copy, Download, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { PortfolioProfile } from '../types/portfolio';
+
+interface RecruiterDossierDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  profile: PortfolioProfile;
+}
+
+export const RecruiterDossierDrawer: React.FC<RecruiterDossierDrawerProps> = ({
+  open,
+  onClose,
+  profile,
+}) => {
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  const hrSummaryText = `${profile.name} — ${profile.role} (${profile.location})
+Phone: ${profile.phone ?? ''} | Email: ${profile.email}
+Experience: CodeSynergiX (Dec 2025 – Apr 2026 · 5 Months) — Built JensnMart MERN Multi-Vendor Platform
+Education: MCA (2024–2026, S.S.Agrawal Institute) · BCA (2021–2024, Dolat-Usha Institute)
+Skills: JavaScript (ES6+), React.js, Node.js, Express.js, MongoDB, REST APIs, JWT Auth, Axios, Postman, Bootstrap, Git & GitHub
+Languages: ${(profile.languages ?? ['English', 'Gujarati', 'Hindi']).join(', ')}
+Links: https://${profile.linkedin} · https://${profile.github}`;
+
+  const handleCopySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(hrSummaryText);
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 1800);
+    } catch {
+      setCopiedSummary(false);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-[#040711]/75 backdrop-blur-sm"
+          />
+
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Recruiter Quick Summary"
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+            className="relative z-10 w-full max-w-lg h-full bg-[#0E152B] border-l border-[#1E2B4D] p-6 md:p-8 flex flex-col justify-between overflow-y-auto shadow-2xl"
+          >
+            <div className="space-y-6">
+              <div className="flex items-start justify-between gap-4 border-b border-[#1E2B4D] pb-5">
+                <div>
+                  <p className="text-xs font-mono text-[#F59E0B]">Recruiter Fast-Scan Dossier</p>
+                  <h3 className="font-display text-2xl font-bold mt-1">{profile.name}</h3>
+                  <p className="text-xs text-[#94A3B8] mt-0.5">
+                    {profile.role} · {profile.location}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close recruiter dossier"
+                  className="w-9 h-9 rounded-lg border border-[#1E2B4D] bg-[#070B18] flex items-center justify-center text-[#94A3B8] hover:text-white hover:border-[#F59E0B] transition-colors shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 rounded-xl border border-[#1E2B4D] bg-[#070B18] p-4">
+                <div>
+                  <p className="text-[11px] font-mono text-[#64748B]">Experience</p>
+                  <p className="text-sm font-semibold text-[#F59E0B] mt-0.5">
+                    CodeSynergiX (5 Mos)
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-mono text-[#64748B]">Education</p>
+                  <p className="text-sm font-semibold text-[#F8FAFC] mt-0.5">MCA (2024 – 2026)</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-mono text-[#64748B]">Phone</p>
+                  <p className="text-sm font-semibold text-[#F8FAFC] tabular-nums mt-0.5">
+                    {profile.phone}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-mono text-[#64748B]">Languages</p>
+                  <p className="text-sm font-semibold text-[#F8FAFC] mt-0.5">
+                    {(profile.languages ?? []).join(' · ')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-xs font-mono text-[#94A3B8]">Verified Resume Highlights</p>
+                <div className="divide-y divide-[#1E2B4D] border-y border-[#1E2B4D] text-sm">
+                  <div className="py-3 flex items-baseline justify-between gap-4">
+                    <span className="font-medium text-[#F8FAFC]">JensnMart E-Commerce</span>
+                    <span className="text-xs font-mono text-[#F59E0B]">MERN · Multi-Role RBAC</span>
+                  </div>
+                  <div className="py-3 flex items-baseline justify-between gap-4">
+                    <span className="font-medium text-[#F8FAFC]">Online Book Reselling</span>
+                    <span className="text-xs font-mono text-[#F59E0B]">Node · Express · MongoDB</span>
+                  </div>
+                  <div className="py-3 flex items-baseline justify-between gap-4">
+                    <span className="font-medium text-[#F8FAFC]">DentCare System</span>
+                    <span className="text-xs font-mono text-[#F59E0B]">PHP · MySQL · AJAX</span>
+                  </div>
+                  <div className="py-3 flex items-baseline justify-between gap-4">
+                    <span className="font-medium text-[#F8FAFC]">API &amp; Security</span>
+                    <span className="text-xs font-mono text-[#F59E0B]">JWT · Axios · Postman</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs font-mono text-[#94A3B8]">ATS / Slack Copyable Pitch</p>
+                <pre className="rounded-xl border border-[#1E2B4D] bg-[#070B18] p-4 text-[11px] font-mono text-[#E2E8F0] whitespace-pre-wrap leading-relaxed">
+                  {hrSummaryText}
+                </pre>
+              </div>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-[#1E2B4D] flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#1E2B4D] bg-[#070B18] text-xs font-semibold text-[#F8FAFC] hover:border-[#F59E0B] transition-colors whitespace-nowrap shrink-0"
+              >
+                {copiedSummary ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    <span>Copied HR Summary</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy HR Summary</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={profile.resumePdfUrl ?? '/assets/resume/Raj_Patel_Resume.pdf'}
+                download="Raj_Patel_Resume.pdf"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F59E0B] text-[#070B18] text-xs font-semibold hover:bg-[#FBBF24] transition-colors whitespace-nowrap shrink-0"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download PDF Resume</span>
+              </a>
+            </div>
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+};
